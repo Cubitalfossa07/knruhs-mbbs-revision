@@ -52,8 +52,26 @@ button:hover{transform:translateY(-2px)}button:active{transform:scale(.96)}
 .check input:checked{animation:tick .25s ease-out}
 }
 @media print{#dash,.check input{display:none}}
+#study{display:grid;grid-template-columns:2fr 3fr;gap:14px;align-items:start}
+#study>div{background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:inset 0 1px 1px #ffffff32;min-width:0}
+#study h3{padding:0;margin:14px 0;font-size:22px;line-height:1.25;color:var(--ink)}
+#study select{flex:auto}#study #goal{flex:none}
+#study small,#streak{color:var(--accent)}#record{font-size:13px}
+#week{display:flex;justify-content:space-between;gap:4px}
+#week span{font-size:12px;text-align:center;border-radius:12px;padding:6px 0;flex:1;background:var(--field)}
+#week .hit,#startQuiz,#nextQuiz,#answers .right{background:#8aefda;color:#073337}
+#answers{display:grid;gap:7px}#answers button{text-align:left;border-radius:15px;white-space:normal;opacity:1}
+#answers .wrong{background:#ffd6da;color:#65152a}
+#study button:disabled{cursor:default;transform:none}
+@media(max-width:800px){#study{grid-template-columns:1fr}#study>div{padding:16px}}
+@media print{#study{display:none}}
 </style>
-<header><div class="top"><small>KNRUHS / FIRST MBBS</small><button id="themeSwitch">Light mode</button></div><h1>What to revise first</h1><aside><span>917 questions</span><span>46 main papers</span><span>170 MCQs</span></aside><p>Theory papers I &amp; II &middot; Main sittings from 2018 to 2025 within the 2017&ndash;2026 search window.</p><p>Choose a subject and chapter to see chapter ranks. Gold marks three or more appearances, green marks two, and plain rows mark one. Ties share a rank. Practise 15-mark essays even if they appeared once. Select a session to see its source.</p></header><div id="dash"><div class="top"><h2>Study progress</h2><strong id="total" aria-live="polite"></strong></div><div id="meters"></div><p>Tick a topic after revision. Each ranked row counts once. Reference rows are excluded.</p><p id="saveNote">Progress stays in this browser when local storage is available.</p></div><details><summary>Coverage and counting rules</summary>
+<header><div class="top"><small>KNRUHS / FIRST MBBS</small><button id="themeSwitch">Light mode</button></div><h1>What to revise first</h1><aside><span>917 questions</span><span>46 main papers</span><span>170 MCQs</span></aside><p>Theory papers I &amp; II &middot; Main sittings from 2018 to 2025 within the 2017&ndash;2026 search window.</p><p>Choose a subject and chapter to see chapter ranks. Gold marks three or more appearances, green marks two, and plain rows mark one. Ties share a rank. Practise 15-mark essays even if they appeared once. Select a session to see its source.</p></header><div id="dash"><div class="top"><h2>Study progress</h2><strong id="total" aria-live="polite"></strong></div><div id="meters"></div><p>Tick a topic after revision. Each ranked row counts once. Reference rows are excluded.</p><p id="saveNote">Progress stays in this browser when local storage is available.</p></div><div id="study">
+<div class="daily"><div class="top"><small>DAILY GOAL</small><select aria-label="Daily target" id="goal"><option value="1">1 / day</option><option value="3">3 / day</option><option value="5">5 / day</option><option value="10">10 / day</option><option value="15">15 / day</option><option value="20">20 / day</option><option value="30">30 / day</option><option value="50">50 / day</option></select></div>
+<h3 id="today" aria-live="polite"></h3><div class="track"><i id="fill"></i></div><p id="streak"></p><div id="week"></div><p>Each distinct MCQ answered or revision row ticked counts once per day. Reach your goal on consecutive days to build a streak.</p><p id="storage"></p></div>
+<div class="practice"><div class="top"><small>MCQ PRACTICE</small><span id="record"></span></div>
+<div id="setup"><h3>Test your recall</h3><p>30 original questions based on past paper topics. One mark per correct answer, no penalty.</p><div class="top"><select id="subjectQuiz" aria-label="Quiz subject"><option value="-1">Mixed subjects</option><option value="0">Anatomy</option><option value="1">Physiology</option><option value="2">Biochemistry</option></select><select id="lengthQuiz" aria-label="Quiz length"><option>5</option><option>10</option></select><button id="startQuiz">Start quiz</button></div></div>
+<div id="round" hidden><p id="counter"></p><h3 tabindex="-1" id="promptQuiz"></h3><div id="answers"></div><p id="why" role="status"></p><div class="top"><button id="exitQuiz">End quiz</button><button id="retryQuiz" hidden>Retry missed</button><button id="nextQuiz" hidden>Next</button></div></div></div></div><details><summary>Coverage and counting rules</summary>
 <p>Aug 2018 and Jul 2019 used 10/4/2 marks. Mar–Apr 2021, Mar 2022 and Feb 2023 used 15/5/3. Nov 2023, Aug 2024 and Sep 2025 used 15/6/3/1. Both 2023 sittings count separately. The latest three main sittings provide six papers each for Anatomy and Physiology and five for Biochemistry.</p>
 <p>No usable 2017 or 2026 finals or July 2019 Biochemistry II were located. Nov 2020 Physiology was marked instant and Anatomy’s section totals conflict with its header. These four papers and Aug 2024 Biochemistry I labelled supplementary are listed separately. A purported 2020 Biochemistry I duplicates March 2021 and has no reliable internal date, so it is omitted. The main set uses apparent regular papers. Some archive labels could not be independently confirmed.</p>
 <p>Each numbered item counts once under its main focus, including clinical stems with multiple parts. Short labels group related variants, not necessarily identical wording. For example, a shock case asking about cardiac output is grouped under cardiac output. Histology and embryology have separate chapters. Some archive copies contain OCR errors. Numbers follow the order of the sections even when a transcription restarts numbering. The 2021 session label covers March and April. Links may open a compilation, where you can search the session and subject.</p>
@@ -106,4 +124,78 @@ sub.onchange=chapters;ch.onchange=mk.onchange=q.oninput=update;el('reset').oncli
 const switcher=document.getElementById("themeSwitch");
 function syncTheme(){switcher.textContent=root.dataset.theme==="dark"?"\u2600 Light mode":"\u263e Dark mode"}
 switcher.onclick=()=>{root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";syncTheme();try{localStorage.setItem("knruhs.theme",root.dataset.theme)}catch{}};
-syncTheme()</script>
+syncTheme();
+(()=>{
+const bank=[["Which nerve injury at the humeral shaft can cause wrist drop?","Radial","Median","Ulnar","Axillary","The radial nerve supplies the wrist extensors and runs in the radial groove."],["Which nerve passes through the carpal tunnel?","Median","Ulnar","Radial","Musculocutaneous","The median nerve travels beneath the flexor retinaculum with nine flexor tendons."],["Which epithelium lines the urinary bladder?","Transitional","Simple squamous","Simple cuboidal","Stratified columnar","Urothelium has umbrella cells that flatten as the bladder fills."],["Where are Brunner glands found?","Duodenal submucosa","Ileal mucosa","Jejunal submucosa","Gastric fundus","Their alkaline mucus protects the proximal duodenum from gastric acid."],["Which plane separates anterior and posterior portions?","Coronal","Sagittal","Transverse","Median","A coronal or frontal plane divides the body into front and back parts."],["Patau syndrome involves an extra copy of which chromosome?","13","18","21","16","Trisomy 13 causes Patau syndrome. Trisomy 18 causes Edwards syndrome."],["Which cartilage predominates in the annulus fibrosus of a disc?","Fibrocartilage","Elastic cartilage","Hyaline cartilage","Calcified articular cartilage","Collagen-rich fibrocartilage resists tension around the nucleus pulposus."],["Which structure lies just medial to the brachial artery in the cubital fossa?","Median nerve","Biceps tendon","Radial nerve","Ulnar nerve","From lateral to medial the central structures are tendon, artery and median nerve."],["Which lobe contains Broca’s area in the dominant hemisphere?","Frontal","Temporal","Parietal","Occipital","Broca’s area occupies the posterior inferior frontal gyrus and supports speech production."],["Which nerve supplies extensor digitorum brevis on the foot?","Deep fibular","Superficial fibular","Tibial","Sural","The deep fibular nerve supplies both short extensor muscles on the dorsum."],["Which event produces the normal first heart sound?","AV valve closure","Semilunar valve closure","AV valve opening","Rapid ventricular filling","Mitral and tricuspid closure at the start of ventricular systole produces S1."],["What does the T wave represent?","Ventricular repolarisation","Atrial depolarisation","Ventricular depolarisation","AV nodal delay","Ventricles recover electrically after the QRS complex."],["Which sensation travels mainly in the dorsal columns?","Vibration","Fast pain","Warmth","Cold","Dorsal columns carry vibration, fine touch and conscious proprioception."],["How long is one cardiac cycle at 75 beats per minute?","0.8 s","0.6 s","1.2 s","1.5 s","Divide 60 seconds by 75 beats to get 0.8 seconds per beat."],["Which pancreatic cells secrete insulin?","Beta cells","Alpha cells","Delta cells","PP cells","Beta cells release insulin in response to rising glucose. Alpha cells release glucagon."],["Which limb actively transports salt while remaining nearly impermeable to water?","Thick ascending limb","Thin descending limb","Proximal tubule","Cortical collecting duct with ADH","NKCC2 moves solutes out of the thick ascending limb and helps build the medullary gradient."],["Which protein powers sliding between microtubules in motile cilia?","Dynein","Myosin","Actin","Troponin","Axonemal dynein uses ATP to produce sliding that is converted into bending."],["Which structure contains the primary auditory receptors?","Organ of Corti","Macula of utricle","Crista ampullaris","Tympanic membrane","Cochlear hair cells in the organ of Corti convert vibration into electrical signals."],["Which is a major excitatory transmitter in the adult brain?","Glutamate","GABA","Glycine","Adenosine","Glutamate activates excitatory receptors including AMPA and NMDA receptors."],["Which process moves glucose through GLUT transporters down its gradient?","Facilitated diffusion","Primary active transport","Secondary active transport","Endocytosis","GLUT carriers move glucose passively without directly using ATP."],["What does an enzyme lower?","Activation energy","Overall free energy change","Equilibrium constant","Energy of the products","An enzyme provides a lower barrier pathway without changing the equilibrium."],["What is the main source of bilirubin in healthy adults?","Haem from ageing red cells","Albumin","Creatine","Cholesterol","Macrophages break down haem to biliverdin, which is reduced to bilirubin."],["What becomes a major alternative brain fuel during prolonged fasting?","Ketone bodies","Long-chain fatty acids","Glycogen","Cholesterol","The liver releases ketones that the brain can oxidise, reducing its glucose requirement."],["What does the carnitine shuttle deliver into the mitochondrial matrix?","Long-chain fatty acyl groups","Glucose","Cholesterol","Pyruvate","Carnitine transfers long-chain acyl groups across the inner membrane for beta oxidation."],["Which enzyme makes mevalonate in cholesterol synthesis?","HMG-CoA reductase","HMG-CoA lyase","Acetyl-CoA carboxylase","Citrate synthase","HMG-CoA reductase uses NADPH in the major regulated step."],["Which DNA base pairs with guanine?","Cytosine","Thymine","Adenine","Uracil","Guanine and cytosine form three hydrogen bonds."],["What is the final electron acceptor in the mitochondrial respiratory chain?","Oxygen","NADH","FADH2","Carbon dioxide","Complex IV transfers electrons to oxygen to produce water."],["Which enzyme converts superoxide to hydrogen peroxide and oxygen?","Superoxide dismutase","Catalase","Glutathione reductase","Glutathione peroxidase","Superoxide dismutase produces peroxide, which catalase or peroxidases can remove."],["Which amino acid is hydroxylated to form L-DOPA?","Tyrosine","Tryptophan","Histidine","Glutamate","Tyrosine hydroxylase forms L-DOPA in catecholamine synthesis."],["Which terminal sugar distinguishes the B antigen from the H antigen?","Galactose","N-acetylgalactosamine","Glucose","Mannose","B transferase adds galactose. A transferase adds N-acetylgalactosamine."]]
+const subjects=['Anatomy','Physiology','Biochemistry'],db='knruhs.practice.v1'
+let state={goal:10,days:{},correct:0,total:0},queue,pos,missed,locked
+const warn=()=>el('storage').textContent='Storage unavailable. Progress may only last this session.'
+try{const old=JSON.parse(localStorage.getItem(db));if(old?.days&&old.goal)state=old}catch{warn()}
+const day=(offset=0)=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()+offset)/86400000}
+function current(){return state.days[day()]??={target:state.goal,ids:[]}}
+function hit(d){const r=state.days[d];return !!r&&r.ids.length>=r.target}
+function refresh(){
+ const d=day(),r=current(),n=r.ids.length
+ let end=hit(d)?d:d-1,run=0
+ while(hit(end--))run++
+ el('goal').value=state.goal
+ el('today').textContent=n+' / '+r.target+(hit(d)?' · Goal met':' today')
+ el('fill').style.width=Math.min(100,100*n/r.target)+'%'
+ el('streak').textContent=run+'-day streak'+(run&&!hit(d)?' · Complete today to keep it going':'')
+ el('week').replaceChildren()
+ for(let i=d-6;i<=d;i++){
+ const chip=document.createElement('span'),date=new Date(i*86400000)
+ chip.textContent=date.toLocaleDateString('en',{weekday:'short',timeZone:'UTC'})+(hit(i)?' ✓':'')
+ chip.title=date.toISOString().slice(0,10)+' · '+(state.days[i]?.ids.length||0)+' activities'
+ if(hit(i))chip.className='hit'
+ el('week').append(chip)
+ }
+ el('record').textContent=state.total?state.correct+' / '+state.total+' correct overall':''
+}
+function persist(){try{localStorage.setItem(db,JSON.stringify(state))}catch{warn()}refresh()}
+function activity(id,on=true){
+ const r=current()
+ if(on&&!r.ids.includes(id))r.ids.push(id)
+ if(!on)r.ids=r.ids.filter(k=>k!==id)
+ persist()
+}
+items.forEach((b,i)=>b.addEventListener('change',()=>activity('r'+i,b.checked)))
+el('goal').onchange=()=>{state.goal=Number(el('goal').value);current().target=state.goal;persist()}
+setInterval(refresh,30000);refresh()
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(ids){
+ queue=shuffle(ids);pos=0;missed=[]
+ el('round').hidden=false;el('setup').hidden=true;el('retryQuiz').hidden=true;el('exitQuiz').textContent='End quiz';show()
+}
+function show(){
+ const idx=queue[pos],q=bank[idx],title=el('promptQuiz'),next=el('nextQuiz')
+ el('answers').replaceChildren();el('why').textContent='';next.hidden=true
+ if(!q){
+ el('counter').textContent='Quiz complete'
+ title.textContent=(pos-missed.length)+' / '+pos+' correct · '+Math.round(100*(pos-missed.length)/pos)+'%'
+ el('retryQuiz').hidden=!missed.length;el('exitQuiz').textContent='New quiz';title.focus();return
+ }
+ locked=false
+ el('counter').textContent=subjects[Math.floor(idx/10)]+' · Question '+(pos+1)+' of '+queue.length+' · Score '+(pos-missed.length)
+ title.textContent=q[0];title.focus()
+ for(const a of shuffle([1,2,3,4])){
+ const btn=document.createElement('button');btn.textContent=q[a]
+ if(a===1)btn.dataset.answer='yes'
+ btn.onclick=()=>{
+ if(locked)return
+ locked=true;state.total++
+ if(a===1)state.correct++;else{missed.push(idx);btn.className='wrong'}
+ for(const b of el('answers').children){b.disabled=true;if(b.dataset.answer)b.className='right'}
+ el('why').textContent=(a===1?'Correct. ':'Correct answer: '+q[1]+'. ')+q[5]
+ el('counter').textContent=subjects[Math.floor(idx/10)]+' · Score '+(pos+1-missed.length)+' / '+(pos+1)
+ next.hidden=false;next.textContent=pos+1===queue.length?'See score':'Next question'
+ activity('q'+idx)
+ }
+ el('answers').append(btn)
+ }
+}
+el('startQuiz').onclick=()=>{const s=Number(el('subjectQuiz').value);start(shuffle(bank.map((_,i)=>i).filter(i=>s<0||Math.floor(i/10)===s)).slice(0,Number(el('lengthQuiz').value)))}
+el('nextQuiz').onclick=()=>{pos++;show()}
+el('retryQuiz').onclick=()=>start(missed.slice())
+el('exitQuiz').onclick=()=>{el('round').hidden=true;el('setup').hidden=false;el('startQuiz').focus()}
+})()</script>
