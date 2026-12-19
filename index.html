@@ -68,14 +68,14 @@ button:hover{transform:translateY(-2px)}button:active{transform:scale(.96)}
 #quizOptions{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:14px 0}
 #quizOptions label{font-size:13px;color:var(--soft);min-width:0}
 #quizOptions select{display:block;width:100%;margin-top:4px;color:var(--ink)}
-#quizOptions label:nth-child(2){grid-column:1/-1;grid-row:2}
+#quizOptions label:nth-child(3){grid-column:1/-1;grid-row:3}#startQuiz:disabled{opacity:.48;cursor:default}
 @media(max-width:500px){#quizOptions{display:flex;flex-direction:column}}
 </style>
 <header><div class="top"><small>KNRUHS / FIRST MBBS</small><button id="themeSwitch">Light mode</button></div><h1>What to revise first</h1><aside><span>917 questions</span><span>46 main papers</span><span>170 MCQs</span></aside><p>Theory papers I &amp; II &middot; Main sittings from 2018 to 2025 within the 2017&ndash;2026 search window.</p><p>Choose a subject and chapter to see chapter ranks. Gold marks three or more appearances, green marks two, and plain rows mark one. Ties share a rank. Practise 15-mark essays even if they appeared once. Select a session to see its source.</p></header><div id="dash"><div class="top"><h2>Study progress</h2><strong id="total" aria-live="polite"></strong></div><div id="meters"></div><p>Tick a topic after revision. Each ranked row counts once. Reference rows are excluded.</p><p id="saveNote">Progress stays in this browser when local storage is available.</p></div><div id="study">
 <div class="daily"><div class="top"><small>DAILY GOAL</small><select aria-label="Daily target" id="goal"><option value="1">1 / day</option><option value="3">3 / day</option><option value="5">5 / day</option><option value="10">10 / day</option><option value="15">15 / day</option><option value="20">20 / day</option><option value="30">30 / day</option><option value="50">50 / day</option></select></div>
 <h3 id="today" aria-live="polite"></h3><div class="track"><i id="fill"></i></div><p id="streak"></p><div id="week"></div><p>Each distinct MCQ answered or revision row ticked counts once per day. Reach your goal on consecutive days to build a streak.</p><p id="storage"></p></div>
 <div class="practice"><div class="top"><small>MCQ PRACTICE</small><span id="record"></span></div>
-<div id="setup"><h3>Test your recall</h3><p>39 original questions based on past paper topics. One mark per correct answer, no penalty.</p><div id="quizOptions"><label>Subject<select id="subjectQuiz" aria-label="Quiz subject"><option value="-1">Mixed subjects</option><option value="0">Anatomy</option><option value="1">Physiology</option><option value="2">Biochemistry</option></select></label><label>Topic<select id="topicQuiz" aria-label="Quiz topic"></select></label><label>Quiz length<select id="lengthQuiz" aria-label="Quiz length"></select></label></div><div class="top"><p id="available" role="status"></p><button id="startQuiz">Start quiz</button></div></div>
+<div id="setup"><h3>Test your recall</h3><p>Choose Revised only to practise checked topics. Topics without a matching MCQ use self-marked recall prompts. Only MCQs affect your overall accuracy.</p><div id="quizOptions"><label style="grid-column:1/-1">Question source<select id="quizSource" aria-label="Question source"><option value="">All MCQs</option><option value="review">Revised only</option><option value="mcq">Revised MCQs only</option></select></label><label>Subject<select id="subjectQuiz" aria-label="Quiz subject"><option value="-1">Mixed subjects</option><option value="0">Anatomy</option><option value="1">Physiology</option><option value="2">Biochemistry</option></select></label><label>Topic<select id="topicQuiz" aria-label="Quiz topic"></select></label><label>Quiz length<select id="lengthQuiz" aria-label="Quiz length"></select></label></div><div class="top"><p id="available" role="status"></p><button id="startQuiz">Start quiz</button></div></div>
 <div id="round" hidden><p id="counter"></p><h3 tabindex="-1" id="promptQuiz"></h3><div id="answers"></div><p id="why" role="status"></p><div class="top"><button id="exitQuiz">End quiz</button><button id="retryQuiz" hidden>Retry missed</button><button id="nextQuiz" hidden>Next</button></div></div></div></div><details><summary>Coverage and counting rules</summary>
 <p>Aug 2018 and Jul 2019 used 10/4/2 marks. Mar–Apr 2021, Mar 2022 and Feb 2023 used 15/5/3. Nov 2023, Aug 2024 and Sep 2025 used 15/6/3/1. Both 2023 sittings count separately. The latest three main sittings provide six papers each for Anatomy and Physiology and five for Biochemistry.</p>
 <p>No usable 2017 or 2026 finals or July 2019 Biochemistry II were located. Nov 2020 Physiology was marked instant and Anatomy’s section totals conflict with its header. These four papers and Aug 2024 Biochemistry I labelled supplementary are listed separately. A purported 2020 Biochemistry I duplicates March 2021 and has no reliable internal date, so it is omitted. The main set uses apparent regular papers. Some archive labels could not be independently confirmed.</p>
@@ -176,13 +176,35 @@ function start(ids){
 function show(){
  const idx=queue[pos],q=bank[idx],title=el('promptQuiz'),next=el('nextQuiz')
  el('answers').replaceChildren();el('why').textContent='';next.hidden=true
- if(!q){
- el('counter').textContent='Quiz complete'
- title.textContent=(pos-missed.length)+' / '+pos+' correct · '+Math.round(100*(pos-missed.length)/pos)+'%'
+ if(isCard(idx)){
+ const box=el('answers'),why=el('why')
+ el('counter').textContent=subjects[idx.s]+' · '+idx.chapter+' · Recall '+(pos+1)+' of '+queue.length
+ title.textContent=idx.name;title.focus()
+ why.textContent='Without notes, outline the key points you would write for this '+idx.row.dataset.m+'-mark topic. Check your notes or the original question, then rate your recall.'
+ const link=idx.row.cells[5].querySelector('a')
+ if(link){const a=link.cloneNode(true);a.textContent='View paper · '+link.textContent;a.style.color='var(--link)';box.append(a)}
+ for(const label of ['Recalled','Needs review']){
+ const b=document.createElement('button');b.textContent=label
+ b.onclick=()=>{
+ if(locked)return
+ locked=true
+ if(label==='Needs review')missed.push(idx)
+ for(const option of box.querySelectorAll('button'))option.disabled=true
+ b.className=label==='Recalled'?'right':'wrong'
+ why.textContent='Self-rating saved for this round. Your overall MCQ score is unchanged.'
+ next.hidden=false;next.textContent=pos+1===queue.length?'See results':'Next question'
+ }
+ box.append(b)
+ }
+ return
+}
+if(!q){
+ el('counter').textContent=queue.some(isCard)?'Round complete · Includes self-ratings':'Quiz complete'
+ title.textContent=(pos-missed.length)+' / '+pos+(queue.some(isCard)?' correct or recalled · ':' correct · ')+Math.round(100*(pos-missed.length)/pos)+'%'
  el('retryQuiz').hidden=!missed.length;el('exitQuiz').textContent='New quiz';title.focus();return
  }
  locked=false
- el('counter').textContent=subjects[subjectOf(idx)]+' · '+topics[idx]+' · Question '+(pos+1)+' of '+queue.length+' · Score '+(pos-missed.length)
+ el('counter').textContent=subjects[subjectOf(idx)]+' · '+topics[idx]+' · Question '+(pos+1)+' of '+queue.length+(queue.some(isCard)?'':' · Score '+(pos-missed.length))
  title.textContent=q[0];title.focus()
  for(const a of shuffle([1,2,3,4])){
  const btn=document.createElement('button');btn.textContent=q[a]
@@ -193,7 +215,7 @@ function show(){
  if(a===1)state.correct++;else{missed.push(idx);btn.className='wrong'}
  for(const b of el('answers').children){b.disabled=true;if(b.dataset.answer)b.className='right'}
  el('why').textContent=(a===1?'Correct. ':'Correct answer: '+q[1]+'. ')+q[5]
- el('counter').textContent=subjects[subjectOf(idx)]+' · '+topics[idx]+' · Score '+(pos+1-missed.length)+' / '+(pos+1)
+ el('counter').textContent=subjects[subjectOf(idx)]+' · '+topics[idx]+(queue.some(isCard)?' · MCQ':' · Score '+(pos+1-missed.length)+' / '+(pos+1))
  next.hidden=false;next.textContent=pos+1===queue.length?'See score':'Next question'
  activity('q'+idx)
  }
@@ -201,20 +223,55 @@ function show(){
  }
 }
 const topic=el('topicQuiz'),subject=el('subjectQuiz'),lengthMenu=el('lengthQuiz')
-const matching=()=>bank.map((_,i)=>i).filter(i=>(subject.value==='-1'||subjectOf(i)===Number(subject.value))&&(!topic.value||topics[i]===topic.value))
-function sizes(){
- const n=matching().length,prev=Number(lengthMenu.value)
- lengthMenu.replaceChildren(...[...new Set([5,10,n])].filter(x=>x<=n).map(x=>new Option((x===n?'All ':'')+x+(x===1?' question':' questions'),x)))
- if([...lengthMenu.options].some(o=>+o.value===prev))lengthMenu.value=prev
- el('available').textContent=n+(n===1?' question available':' questions available')
+const source=el('quizSource'),links=[["Wrist drop","Humeral shaft nerve","Radial groove"],["Carpal tunnel"],["Bladder lining"],["Brunner glands","Duodenum"],["Coronal plane"],["Patau syndrome"],["Disc cartilage"],["Cubital fossa"],["Broca area"],["Dorsum of foot muscles"],["First heart sound"],["ECG repolarisation","ECG diagram"],["Dorsal columns"],["Cycle duration"],["Glucose regulation / insulin","Insulin"],["Loop of Henle / filtration fraction","Countercurrent system"],["Axonemal dynein"],["Auditory pathway"],["Excitatory transmitters"],["Diffusion types"],["Activation energy"],["Jaundice / bilirubin","Bilirubin source"],["Ketone bodies","Brain fuel in starvation","Starvation"],["Carnitine shuttle"],["Cholesterol synthesis"],["DNA structure"],["ETC and inhibitors","Oxidative phosphorylation","ETC components","ETC and ATP"],["Antioxidant enzymes","Antioxidants"],["Phenylalanine and tyrosine","DOPA","Tyrosine products"],["Blood group sugars"],["Quadrangular space"],["Winged scapula / serratus anterior"],["Ulnar nerve"],[],[],["Brachial plexus","Erb point"],["Rotator cuff"],[],[]]
+const isCard=i=>typeof i==='object'
+const revisedChapters=new Map()
+const category=i=>isCard(i)?i.chapter:revisedChapters.get(i)||topics[i]
+const bySubject=i=>subject.value==='-1'||subjectOf(i)===Number(subject.value)
+let pool=[],checkedCount=0
+function buildPool(){
+ revisedChapters.clear()
+ const indices=bank.map((_,i)=>i).filter(bySubject)
+ if(!source.value)return indices
+ const selected=new Map()
+ for(const b of items){
+ if(!b.checked)continue
+ const r=b.closest('tr'),s=subjects.indexOf(r.closest('section').dataset.sub)
+ if(subject.value!=='-1'&&Number(subject.value)!==s)continue
+ const name=r.cells[2].textContent.trim(),chapter=r.dataset.ch
+ selected.set(s+'|'+chapter+'|'+name,{name,chapter,s,row:r})
+ }
+ checkedCount=selected.size
+ const result=new Set()
+ for(const card of selected.values()){
+ const questions=indices.filter(i=>subjectOf(i)===card.s&&links[i].includes(card.name))
+ if(questions.length)questions.forEach(i=>{result.add(i);revisedChapters.set(i,card.chapter)})
+ else if(source.value==='review')result.add(card)
+ }
+ return [...result]
 }
-function listTopics(){
- const names=topics.filter((_,i)=>subject.value==='-1'||subjectOf(i)===Number(subject.value))
+const matching=()=>pool.filter(i=>!topic.value||category(i)===topic.value)
+function sizes(full=false){
+ const choices=matching(),n=choices.length,prev=Number(lengthMenu.value),cards=choices.filter(isCard).length
+ lengthMenu.replaceChildren(...[...new Set([5,10,n])].filter(x=>x>0&&x<=n).map(x=>new Option((x===n?'All ':'')+x+(x===1?' question':' questions'),x)))
+ if(full===true&&n)lengthMenu.value=n
+ else if([...lengthMenu.options].some(o=>+o.value===prev))lengthMenu.value=prev
+ lengthMenu.disabled=topic.disabled=el('startQuiz').disabled=!n
+ el('available').textContent=!n?(checkedCount?'No matching MCQs. Choose Revised only to include recall prompts.':'Tick topics in the revision tables below or choose another subject.'):(source.value?(n-cards)+(n-cards===1?' MCQ · ':' MCQs · ')+cards+(cards===1?' self-marked prompt':' self-marked prompts'):n+' questions available')
+}
+function listTopics(keep=false){
+ const old=topic.value
+ pool=buildPool()
+ const names=pool.map(category)
  topic.replaceChildren(new Option('All topics',''),...[...new Set(names)].sort().map(t=>new Option(t+' ('+names.filter(x=>x===t).length+')',t)))
- sizes()
+ if(keep===true&&names.includes(old))topic.value=old
+ sizes(!!source.value)
 }
-subject.onchange=listTopics;topic.onchange=sizes;listTopics()
-el('startQuiz').onclick=()=>start(shuffle(matching()).slice(0,Number(lengthMenu.value)))
+subject.onchange=source.onchange=()=>listTopics()
+topic.onchange=()=>sizes(!!source.value)
+items.forEach(b=>b.addEventListener('change',()=>{if(source.value)listTopics(true)}))
+listTopics()
+el('startQuiz').onclick=()=>{const ids=shuffle(matching()).slice(0,Number(lengthMenu.value));if(ids.length)start(ids)}
 el('nextQuiz').onclick=()=>{pos++;show()}
 el('retryQuiz').onclick=()=>start(missed.slice())
 el('exitQuiz').onclick=()=>{el('round').hidden=true;el('setup').hidden=false;el('startQuiz').focus()}
